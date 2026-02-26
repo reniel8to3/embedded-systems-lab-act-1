@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Home Hub - Group 5</title>
+    <style>
+        :root {
+            /* Light Mode Color Palette */
+            --bg-color: #f0f4f8;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --blue: #3b82f6;
+            --pink: #ec4899;
+            --glass: rgba(255, 255, 255, 0.65);
+            --border: rgba(255, 255, 255, 0.8);
+            --shadow: rgba(15, 23, 42, 0.08);
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg-color);
+            font-family: 'Inter', system-ui, sans-serif;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Top Left Branding */
+        .brand-header {
+            position: absolute;
+            top: 25px;
+            left: 30px;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: -0.5px;
+            z-index: 10;
+        }
+
+        .brand-header::before {
+            content: "";
+            display: block;
+            width: 12px;
+            height: 12px;
+            background: var(--blue);
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+        }
+
+        /* Pastel Liquid Blobs */
+        .blob-container {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; filter: blur(80px);
+        }
+
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.35; 
+            animation: drift 15s infinite alternate ease-in-out;
+        }
+
+        .blob.blue { width: 500px; height: 500px; background: #93c5fd; top: -5%; left: -5%; }
+        .blob.pink { width: 450px; height: 450px; background: #f9a8d4; bottom: -5%; right: 5%; animation-delay: -5s; }
+
+        @keyframes drift {
+            from { transform: translate(0, 0) scale(1); }
+            to { transform: translate(50px, 30px) scale(1.05); }
+        }
+
+        /* Responsive Dashboard Grid */
+        .container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            width: 90%;
+            max-width: 1100px;
+            padding: 80px 20px 100px 20px; /* Added extra bottom padding so cards don't hit the footer */
+        }
+
+        /* Light Glassmorphism Card */
+        .card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 10px 40px var(--shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover { 
+            transform: translateY(-4px); 
+            box-shadow: 0 15px 50px rgba(15, 23, 42, 0.12);
+        }
+
+        /* Apple/Google Home Style Toggle Switch */
+        .device-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+        .device-row:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+        .switch { position: relative; display: inline-block; width: 50px; height: 28px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #cbd5e1;
+            transition: .4s; border-radius: 34px;
+        }
+        .slider:before {
+            position: absolute; content: ""; height: 22px; width: 22px; left: 3px; bottom: 3px;
+            background-color: white; transition: .4s; border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        input:checked + .slider { background-color: var(--blue); }
+        input:checked + .slider:before { transform: translateX(22px); }
+
+        /* PWM Slider Styling */
+        input[type=range] { 
+            width: 100%; margin-top: 20px; 
+            accent-color: var(--blue); cursor: pointer; 
+        }
+
+        /* Typography */
+        h1 { margin: 0 0 10px 0; font-weight: 600; font-size: 1.6rem; color: var(--text-main); }
+        h2 { margin: 0 0 20px 0; font-weight: 500; font-size: 1.2rem; color: var(--text-main); }
+        h3 { margin: 0; font-weight: 600; font-size: 1.05rem; color: var(--text-main); }
+        p { margin: 5px 0; color: var(--text-muted); font-size: 0.9rem; }
+        .tag { color: var(--blue); font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+
+        /* --- Footer and Glass Modal Styles --- */
+        .footer-link {
+            position: absolute;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            text-align: center;
+            width: 90%;
+            max-width: 600px;
+            line-height: 1.5;
+            z-index: 10;
+            transition: color 0.2s;
+        }
+        
+        /* Removed underline, added hover effect */
+        .footer-link:hover { color: var(--blue); font-weight: 500; }
+
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(240, 244, 248, 0.3);
+            backdrop-filter: blur(12px); /* Creates the deep glass blur over the background */
+            -webkit-backdrop-filter: blur(12px);
+            z-index: 100;
+            display: flex; justify-content: center; align-items: center;
+            opacity: 0; pointer-events: none; transition: 0.3s ease;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        
+        /* The modal inherits the .card class for the glassmorphism look */
+        .modal-card { 
+            width: 90%; max-width: 420px; 
+            transform: translateY(20px) scale(0.95); transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-align: left;
+        }
+        .modal-overlay.active .modal-card { transform: translateY(0) scale(1); }
+        
+        .team-list { 
+            list-style: none; padding: 0; margin: 0 0 25px 0; 
+            color: var(--text-main); font-size: 0.95rem; line-height: 2; 
+        }
+        
+        .team-list li {
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            padding: 4px 0;
+        }
+        .team-list li:last-child { border-bottom: none; }
+        
+        .close-btn { 
+            width: 100%; padding: 14px; background: var(--blue); color: white; 
+            border: none; border-radius: 14px; font-weight: 600; font-size: 1rem;
+            cursor: pointer; transition: 0.2s; box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        }
+        .close-btn:hover { background: #2563eb; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4); }
+
+    </style>
+</head>
+<body>
+    <div class="brand-header">Smart LED Control</div>
+
+    <div class="blob-container">
+        <div class="blob blue"></div>
+        <div class="blob pink"></div>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <span class="tag">Node ESP8266</span>
+            <h1>Network Status</h1>
+            <div style="margin-top:20px; display:flex; align-items:center; gap:10px;">
+                <div style="width:12px; height:12px; background:#10b981; border-radius:50%; box-shadow: 0 0 8px rgba(16,185,129,0.4);"></div>
+                <span style="font-weight: 600; color: #10b981;">Online & Active</span>
+            </div>
+            <p style="margin-top: 15px;">IP Address: 192.168.4.1</p>
+        </div>
+
+        <div class="card">
+            <span class="tag">Lighting Hub</span>
+            <h2>Room Controls</h2>
+            
+            <div class="device-row">
+                <div>
+                    <h3>Main Light</h3>
+                    <p>Connected to D5</p>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" onchange="toggleDevice('D5', this.checked)">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="device-row">
+                <div>
+                    <h3>Accent Light</h3>
+                    <p>Connected to D6</p>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" onchange="toggleDevice('D6', this.checked)">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+
+        <div class="card">
+            <span class="tag">Atmosphere</span>
+            <h2>Brightness</h2>
+            <input type="range" min="0" max="255" value="127" oninput="updateBrightness(this.value)">
+            <p id="bright-val" style="margin-top:15px; font-weight:600; color:var(--blue);">Current: 50%</p>
+        </div>
+    </div>
+
+    <div class="footer-link" onclick="toggleModal()">
+        Group 5 - Laboratory Activity No. 1: Controlling an LED Using NodeMCU over Wi-Fi
+    </div>
+
+    <div class="modal-overlay" id="teamModal" onclick="closeOutside(event)">
+        <div class="modal-card card">
+            <span class="tag">Team Members</span>
+            <h2>Group 5</h2>
+            <ul class="team-list">
+                <li>Balangao, Samantha A.</li>
+                <li>De Leon, Rose Denise J.</li>
+                <li>Ernia, Franchesca Jean N.</li>
+                <li>Herras, Trixie Mae E.</li>
+                <li>Legaspi, Lana Cazandra U.</li>
+                <li>Malabo, Reniel A.</li>
+                <li>Perez, Lea Nikka F.</li>
+                <li>Ronio, Ryza Mae P.</li>
+                <li>Zurbito, Pierre Victor T.</li>
+            </ul>
+            <button class="close-btn" onclick="toggleModal()">Close Window</button>
+        </div>
+    </div>
+
+    <script>
+        // Modal Toggle Logic
+        function toggleModal() {
+            document.getElementById('teamModal').classList.toggle('active');
+        }
+
+        // Close modal if user clicks the blurred background outside the card
+        function closeOutside(event) {
+            if (event.target.id === 'teamModal') {
+                toggleModal();
+            }
+        }
+
+        // Hardware Mock Logic
+        function toggleDevice(pin, state) {
+            let action = state ? "ON" : "OFF";
+            console.log("Requesting Hardware: Pin " + pin + " turns " + action);
+        }
+
+        function updateBrightness(val) {
+            let percent = Math.round((val/255)*100);
+            document.getElementById('bright-val').innerText = "Current: " + percent + "%";
+            console.log("Setting PWM to: " + val);
+        }
+    </script>
+</body>
+</html>
